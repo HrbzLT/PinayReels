@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YouTube Reels Viewer</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #0f0f0f;
+            color: #f1f1f1;
+            line-height: 1.6;
+            padding-bottom: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        header {
+            text-align: center;
+            padding: 30px 0;
+            border-bottom: 1px solid #333;
+            margin-bottom: 30px;
+        }
+        
+        h1 {
+            color: #ff0000;
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+        }
+        
+        .tagline {
+            color: #aaa;
+            font-size: 1.1rem;
+        }
+        
+        .main-content {
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+        
+        @media (min-width: 992px) {
+            .main-content {
+                flex-direction: row;
+            }
+        }
+        
+        .player-section {
+            flex: 3;
+        }
+        
+        .sidebar {
+            flex: 1;
+            background-color: #1a1a1a;
+            border-radius: 12px;
+            padding: 20px;
+        }
+        
+        .video-container {
+            background-color: #000;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.5);
+            margin-bottom: 20px;
+        }
+        
+        .video-placeholder {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 500px;
+            background: linear-gradient(135deg, #222 0%, #111 100%);
+            color: #666;
+        }
+        
+        .video-placeholder i {
+            font-size: 5rem;
+            margin-bottom: 20px;
+            color: #ff0000;
+        }
+        
+        .link-input-section {
+            background-color: #1a1a1a;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 20px;
+        }
+        
+        .input-group {
+            display: flex;
+            margin-top: 15px;
+        }
+        
+        input[type="text"] {
+            flex: 1;
+            padding: 15px;
+            background-color: #262626;
+            border: 1px solid #333;
+            border-radius: 8px 0 0 8px;
+            color: white;
+            font-size: 1rem;
+        }
+        
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #ff0000;
+        }
+        
+        button {
+            background-color: #ff0000;
+            color: white;
+            border: none;
+            padding: 0 25px;
+            border-radius: 0 8px 8px 0;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 1rem;
+            transition: background-color 0.3s;
+        }
+        
+        button:hover {
+            background-color: #cc0000;
+        }
+        
+        .section-title {
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+            color: #fff;
+            border-left: 4px solid #ff0000;
+            padding-left: 10px;
+        }
+        
+        .reel-list {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+            max-height: 400px;
+            overflow-y: auto;
+            padding-right: 5px;
+        }
+        
+        /* Scrollbar styling */
+        .reel-list::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        .reel-list::-webkit-scrollbar-track {
+            background: #222;
+            border-radius: 4px;
+        }
+        
+        .reel-list::-webkit-scrollbar-thumb {
+            background: #ff0000;
+            border-radius: 4px;
+        }
+        
+        .reel-item {
+            background-color: #262626;
+            border-radius: 8px;
+            padding: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 1px solid transparent;
+        }
+        
+        .reel-item:hover {
+            background-color: #333;
+            border-color: #ff0000;
+        }
+        
+        .reel-item.active {
+            border-color: #ff0000;
+            background-color: #333;
+        }
+        
+        .reel-title {
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #fff;
+        }
+        
+        .reel-id {
+            color: #aaa;
+            font-size: 0.9rem;
+            font-family: monospace;
+        }
+        
+        .instructions {
+            background-color: #1a1a1a;
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 30px;
+        }
+        
+        .instructions h3 {
+            color: #ff0000;
+            margin-bottom: 15px;
+        }
+        
+        .instructions ol {
+            padding-left: 20px;
+        }
+        
+        .instructions li {
+            margin-bottom: 10px;
+            color: #ccc;
+        }
+        
+        .instructions code {
+            background-color: #333;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: monospace;
+            color: #ff9999;
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            color: #666;
+            font-size: 0.9rem;
+        }
+        
+        .error-message {
+            color: #ff5555;
+            margin-top: 10px;
+            display: none;
+        }
+        
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2.2rem;
+            }
+            
+            .video-placeholder {
+                height: 350px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fab fa-youtube"></i> YouTube Reels Viewer</h1>
+            <p class="tagline">Watch YouTube Shorts/Reels by pasting video links</p>
+        </header>
+        
+        <div class="main-content">
+            <div class="player-section">
+                <div class="video-container">
+                    <div class="video-placeholder" id="videoPlayer">
+                        <i class="fab fa-youtube"></i>
+                        <p>Enter a YouTube Reel link to start watching</p>
+                    </div>
+                </div>
+                
+                <div class="link-input-section">
+                    <h2 class="section-title">Add Reel Link</h2>
+                    <p>Paste a YouTube Shorts/Reels link below:</p>
+                    <div class="input-group">
+                        <input type="text" id="videoLink" placeholder="Example: https://www.youtube.com/shorts/abc123xyz">
+                        <button id="loadVideo">Load Reel</button>
+                    </div>
+                    <div class="error-message" id="errorMessage">Invalid YouTube Reels link. Please check the URL and try again.</div>
+                </div>
+                
+                <div class="instructions">
+                    <h3>How to use this viewer:</h3>
+                    <ol>
+                        <li>Copy a YouTube Shorts/Reels link from the YouTube app or website</li>
+                        <li>Paste it in the input field above and click "Load Reel"</li>
+                        <li>Your reel will appear in the player and be added to the list</li>
+                        <li>Click on any reel in the list to watch it again</li>
+                        <li>Links are saved in your browser's local storage</li>
+                    </ol>
+                    <p><strong>Note:</strong> This tool extracts the video ID from the URL and embeds the YouTube player. It doesn't store or transmit your data.</p>
+                </div>
+            </div>
+            
+            <div class="sidebar">
+                <h2 class="section-title">Your Reels</h2>
+                <div class="reel-list" id="reelList">
+                    <!-- Reel items will be added here dynamically -->
+                </div>
+            </div>
+        </div>
+        
+        <footer>
+            <p>YouTube Reels Viewer &copy; 2023 | This is a front-end demo tool. YouTube is a trademark of Google LLC.</p>
+        </footer>
+    </div>
+
+    <script>
+        // Predefined example reel links
+        const exampleReels = [
+            {
+                id: "Rc5xQE5Jjsw",
+                title: "Amazing Mountain View"
+            },
+            {
+                id: "y6oI2_viH6g",
+                title: "Cute Animal Compilation"
+            },
+            {
+                id: "k4hVJQRGpWI",
+                title: "Quick Cooking Tutorial"
+            },
+            {
+                id: "E8dYDJYkYHc",
+                title: "Funny Fails Collection"
+            }
+        ];
+
+        // Get DOM elements
+        const videoPlayer = document.getElementById('videoPlayer');
+        const videoLinkInput = document.getElementById('videoLink');
+        const loadVideoButton = document.getElementById('loadVideo');
+        const errorMessage = document.getElementById('errorMessage');
+        const reelList = document.getElementById('reelList');
+
+        // Load saved reels from localStorage or use examples
+        let savedReels = JSON.parse(localStorage.getItem('youtubeReels')) || exampleReels;
+        let activeReelId = savedReels.length > 0 ? savedReels[0].id : null;
+
+        // Initialize the page
+        document.addEventListener('DOMContentLoaded', function() {
+            renderReelList();
+            if (activeReelId) {
+                loadVideo(activeReelId);
+                setActiveReel(activeReelId);
+            }
+            
+            // Set up example links in input placeholder
+            const exampleIds = ['Rc5xQE5Jjsw', 'y6oI2_viH6g', 'k4hVJQRGpWI'];
+            const randomExample = exampleIds[Math.floor(Math.random() * exampleIds.length)];
+            videoLinkInput.placeholder = `Example: https://www.youtube.com/shorts/${randomExample}`;
+        });
+
+        // Load video when button is clicked
+        loadVideoButton.addEventListener('click', function() {
+            const link = videoLinkInput.value.trim();
+            if (!link) return;
+            
+            const videoId = extractVideoId(link);
+            if (videoId) {
+                loadVideo(videoId);
+                addReelToList(videoId);
+                videoLinkInput.value = '';
+                errorMessage.style.display = 'none';
+            } else {
+                errorMessage.style.display = 'block';
+            }
+        });
+
+        // Also load when Enter key is pressed
+        videoLinkInput.addEventListener('keyup', function(event) {
+            if (event.key === 'Enter') {
+                loadVideoButton.click();
+            }
+        });
+
+        // Extract YouTube video ID from various URL formats
+        function extractVideoId(url) {
+            // Check for shorts URL format
+            const shortsMatch = url.match(/youtube\.com\/shorts\/([a-zA-Z0-9_-]+)/);
+            if (shortsMatch) return shortsMatch[1];
+            
+            // Check for regular YouTube video URL
+            const standardMatch = url.match(/(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?)\/|.*[?&]v=)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+            if (standardMatch) return standardMatch[1];
+            
+            // Check if it's already just a video ID
+            const idOnlyMatch = url.match(/^[a-zA-Z0-9_-]{11}$/);
+            if (idOnlyMatch) return idOnlyMatch[0];
+            
+            return null;
+        }
+
+        // Load video into player
+        function loadVideo(videoId) {
+            // Clear the video player
+            videoPlayer.innerHTML = '';
+            
+            // Create iframe for YouTube embed
+            const iframe = document.createElement('iframe');
+            iframe.width = '100%';
+            iframe.height = '500';
+            iframe.src = `https://www.youtube.com/embed/${videoId}`;
+            iframe.frameBorder = '0';
+            iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
+            iframe.allowFullscreen = true;
+            iframe.title = 'YouTube Reel Player';
+            
+            videoPlayer.appendChild(iframe);
+            activeReelId = videoId;
+            setActiveReel(videoId);
+        }
+
+        // Add a reel to the list
+        function addReelToList(videoId) {
+            // Check if reel already exists
+            const existingReel = savedReels.find(reel => reel.id === videoId);
+            if (existingReel) return;
+            
+            // Create new reel object
+            const newReel = {
+                id: videoId,
+                title: `Reel ${videoId.substring(0, 8)}...`
+            };
+            
+            // Add to saved reels array
+            savedReels.unshift(newReel);
+            
+            // Save to localStorage
+            localStorage.setItem('youtubeReels', JSON.stringify(savedReels));
+            
+            // Re-render the list
+            renderReelList();
+        }
+
+        // Render the list of reels
+        function renderReelList() {
+            reelList.innerHTML = '';
+            
+            savedReels.forEach(reel => {
+                const reelItem = document.createElement('div');
+                reelItem.className = 'reel-item';
+                if (reel.id === activeReelId) {
+                    reelItem.classList.add('active');
+                }
+                
+                reelItem.innerHTML = `
+                    <div class="reel-title">${reel.title}</div>
+                    <div class="reel-id">ID: ${reel.id}</div>
+                `;
+                
+                reelItem.addEventListener('click', function() {
+                    loadVideo(reel.id);
+                    setActiveReel(reel.id);
+                });
+                
+                reelList.appendChild(reelItem);
+            });
+        }
+
+        // Set active reel in the list
+        function setActiveReel(videoId) {
+            const reelItems = document.querySelectorAll('.reel-item');
+            reelItems.forEach(item => {
+                item.classList.remove('active');
+            });
+            
+            // Find and activate the matching reel
+            const activeItem = Array.from(reelItems).find(item => {
+                const idElement = item.querySelector('.reel-id');
+                return idElement && idElement.textContent.includes(videoId);
+            });
+            
+            if (activeItem) {
+                activeItem.classList.add('active');
+            }
+        }
+    </script>
+</body>
+</html>
